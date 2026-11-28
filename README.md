@@ -2,13 +2,13 @@
 
 **Measuring Accuracy–Latency–Memory Trade-offs of Latent Looping and Explicit Reasoning in Multimodal Inference.**
 
-LoopBench is a reproducible multimodal inference benchmark and evaluation harness built around `thinkingmachines/TML-d24-varloop-research` (`c90921bd5f78df6c8168173b9f8a3a850320c594`) and official `thinkingmachines/Inkling-2-Mini` (`c9d028302cd0f035fdf8e7e91f089a4ce94d2195`) on NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB). Across **Phases 1–8** (`3,000+` real GPU evaluations + `120`-image independent blind multimodal QA + strict out-of-fold online routing + Blackwell CUDA-event systems profiling + native-crop self-speculative loop drafting + `1,920`-step True-Coda cross-pass probes), it isolates the causal effects of **latent pass depth** (`loop_num_passes ∈ {1, 2, 3, 5}` → `24 / 36 / 48 / 72` verified effective layers) and **explicit reasoning effort** (`none / low / medium / high`) across synthetic charts, Euclidean geometry, real-world `ChartQA-80`, and hard real-world math (`MathVista-Hard-83`).
+LoopBench is a reproducible multimodal inference benchmark and evaluation harness built around `thinkingmachines/TML-d24-varloop-research` (`c90921bd5f78df6c8168173b9f8a3a850320c594`) and official `thinkingmachines/Inkling-2-Mini` (`c9d028302cd0f035fdf8e7e91f089a4ce94d2195`) on NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB). Across **Phases 1–9** (`3,000+` real GPU evaluations + `120`-image independent blind multimodal QA + strict out-of-fold online routing + Blackwell CUDA-event & `torch.profiler` MoE profiling + native-crop & Prelude+Pass-1 shared-cache self-speculative drafting + pure-PyTorch official `mtp.safetensors` DSpark baseline + `1,920`-step True-Coda cross-pass probes), it isolates the causal effects of **latent pass depth** (`loop_num_passes ∈ {1, 2, 3, 5}` → `24 / 36 / 48 / 72` verified effective layers) and **explicit reasoning effort** (`none / low / medium / high`) across synthetic charts, Euclidean geometry, real-world `ChartQA-80`, and hard real-world math (`MathVista-Hard-83`).
 
-> **Precision & Loader Transparency**: Both pinned repositories natively store NVFP4/MXFP8 + BF16 weights (~`19.5 GB`). Under stock HuggingFace `transformers 5.24.1` (without external NVIDIA ModelOpt kernels), **every Phase 2–8 run across both `varloop` and `Inkling-2-Mini` executes on the non-native BF16 fallback path** (~`50.6–51.9 GB` VRAM), verified to have **`0` missing, `0` unexpected, and `0` mismatched keys** ([model_load_reports.json](artifacts/phase8a_mini/model_load_reports.json)).
+> **Precision & Loader Transparency**: Both pinned repositories natively store NVFP4/MXFP8 + BF16 weights (~`19.5 GB`). Under stock HuggingFace `transformers 5.24.1` (without external NVIDIA ModelOpt kernels), **every Phase 2–9 run across both `varloop` and `Inkling-2-Mini` executes on the non-native BF16 fallback path** (~`50.6–51.9 GB` VRAM), verified to have **`0` missing, `0` unexpected, and `0` mismatched keys** ([model_load_reports.json](artifacts/phase8a_mini/model_load_reports.json)).
 
 ---
 
-## Executive Results Summary (Phases 1–8 Completed)
+## Executive Results Summary (Phases 1–9 Completed)
 
 | Phase | Scope & Dataset | Key Result (with Exact Statistical Controls) | Report |
 | :---: | --- | --- | --- |
@@ -22,7 +22,9 @@ LoopBench is a reproducible multimodal inference benchmark and evaluation harnes
 | **7B / 7C** | **7B**: Hard real-world `MathVista-Hard-83` (`2×2` grid `332` evals + `83` blank-image control). **7C**: Blackwell CUDA-Event breakdown, `bs ∈ {1,2,4,8}` scaling & KV cache ablation | **7B**: `low_loop3` (`85.54%`, trunc `7→1`, CoT `-25.4%`) beats `medium` point estimates (`78.31%/83.13%`, McNemar `p=0.109/0.625`) and `low_loop1` (`83.13%`, `+2.41%`, `p=0.727`, n.s.); blank control = `6.02%` (`+77.11 pp` visual gain); online routing has only `n=5` positive flips (`HardFail` `85.54% @ 28.5s`, `Zero-Shot PreGen` `85.54% @ 21.5s`, `CoT>=600` `87.95% @ 38.5s`, OOF `PreGen` `80.7%`). **7C**: `DynamicCache` adds `+48 KB/tok/pass` within `<=1024`-tok sliding window (~`8 KB/tok/pass` beyond `1024`); `bs=1→8` scales decode `5.07×–5.76×` (`151.1 / 71.1 tok/s`) within `51.8 GB` VRAM | [phase7b_mathvista_and_7c_systems.md](reports/phase7b_mathvista_and_7c_systems.md) |
 | **8** | **8A**: Official `Inkling-2-Mini` (`48L`, `bs=4`, `329` evals + `bs=1/4` check + systems probe). **8B**: Native-crop self-speculative `loop=1→3` (`K∈{2,4,6,8}`) + `draft=3` control. **8C**: True-Coda + `logit_softcap` cross-pass probes (`20` items × `5` passes, `1,920` steps) | **8A**: Official Mini hits `87.95%` `MathVista-83 (low)` (`+2.41 pp` vs varloop, `p=0.727`, `6.02%` blank) & `90.0% / 92.5%` `ChartQA-80` (`p=1.000`), CoT `+10–12%` longer on MathVista & `-22.5%` shorter on ChartQA. **8B**: Native `activate_past_recording()` + `crop(-n)` cuts rollback **`140×`** (`14.3% → 0.13%`), flipping net E2E speedup positive to **`1.050×` (`K=2`), `1.077×` (`K=4`, peak `1.28×`), `1.049×` (`K=6`)**; `draft=3` control (`4/4` diverge) + logit margins prove non-bit-exactness (`exact=2–4/10`) is BF16 `seqlen>1` vs `seqlen==1` + MoE routing drift. **8C**: True-Coda entropy drops `0.518 → 0.459` (`p1→p3`) then plateaus; `F->T` ≈ `T->F` (`0.463` vs `0.442`, retracting overthinking claim) while `F->F` is highest (`0.627`); offline teacher-forced `entropy <= 0.30` saves **`27.2%` total layer visits** at **`99.84%`** single-step fidelity vs. `loop=3` (`37.5%` vs. `loop=5`) | [phase8_mini_speculative_probes.md](reports/phase8_mini_speculative_probes.md) |
 
-> Compact verified GPU summaries, tables, and figures for **all Phases 2–8** are tracked directly under `artifacts/phase{2,3,4,5,6,7,7b_mathvista,7c_gpu_systems,8a_mini,8b_speculative,8c_probes}/`. Mock fixtures under `artifacts/mock/` are synthetic CPU test outputs, and full raw JSONL traces/logs are archived to `mydrive:inkling_loop_bench/phase{3,4,5,6,7b,7b_blank,7c,8a,8b,8c,8_rev}` via `rclone`.
+| **9** | **B1**: Official `mtp.safetensors` (DSpark) pure-PyTorch baseline (`varloop K∈{3,5,7}` + `Inkling-2-Mini K=7`) & `torch.profiler` eager MoE breakdown. **B2**: Zero-training Prelude+Pass-1 shared-cache self-speculative ablation (`K∈{2,4,6,8}` + same-GPU P8B `K=4` anchor) | **B1**: Official DSpark (54/54 tensors) hits **`1.911×`** on `varloop` (`K=5`, Draft only `2.2%`, Verify `94.0%`, peak item `3.211×`) and **`2.073×`** on deployed `Inkling-2-Mini` (`K=7`, `3.538 tok/rnd`, `5/10` bit-exact); `torch.profiler` exposes MoE expert fan-out (`8.0 → 17.5 → 24.1` unique experts/layer across `seq=1/5/8`, `SparseMoE = 55.2%`) and a `44.8×` per-draft-token CUDA gap (`0.56 ms` DSpark vs `25.10 ms` `loop=1`). **B2**: Split-forward gate passes with **`0.000000` logit diff**, cutting active cache **`72 → 54` (`-25%`)**, peak VRAM **`-1.73 GB`** (`57.06 → 55.33 GB`), Prefill **`-25.8%`**, and parallel Verify **`-32.4%`** (`50.92 → 34.44 s`), outperforming P8B at `K=6` (`1.070×` vs `1.049×`) & `K=8` (`1.028×` vs `0.994×`), while honestly proving zero-training `24L` drafting stays Draft-bound at `1.075×` (`K=4`) | [phase9_mtp_and_shared_cache_spec.md](reports/phase9_mtp_and_shared_cache_spec.md) |
+
+> Compact verified GPU summaries, tables, and figures for **all Phases 2–9** are tracked directly under `artifacts/phase{2,3,4,5,6,7,7b_mathvista,7c_gpu_systems,8a_mini,8b_speculative,8c_probes,9_spec}/`. Mock fixtures under `artifacts/mock/` are synthetic CPU test outputs, and full raw JSONL traces/logs are archived to `mydrive:inkling_loop_bench/phase{3,4,5,6,7b,7b_blank,7c,8a,8b,8c,8_rev,9_spec}` via `rclone`.
 
 ---
 
@@ -66,9 +68,15 @@ python scripts/run_phase7_gpu_systems.py --config configs/phase7_mathvista.yaml 
 python scripts/run_phase8_mini_eval.py --batch-size 4 --out artifacts/phase8a_mini
 python scripts/run_phase8_speculative.py --config configs/phase7_mathvista.yaml --out artifacts/phase8b_speculative
 python scripts/run_phase8_probes.py --config configs/phase7_mathvista.yaml --out artifacts/phase8c_probes
+
+# Phase 9 (Official mtp.safetensors DSpark baseline + torch.profiler + Prelude+Pass-1 shared-cache self-speculative)
+python scripts/run_phase9_b1_mtp_profiler.py --mathvista-dir <mv83_dir> --chartqa-dir <cqa80_dir> --out artifacts/phase9_spec --draft-ks 3,5,7 --include-mini
+python scripts/run_phase9_b2_shared_cache.py --mathvista-dir <mv83_dir> --chartqa-dir <cqa80_dir> --out artifacts/phase9_spec --draft-ks 2,4,6,8
 ~~~
 
 ## Key Visual Summary
+
+![Phase 9 Master Comparison: Official DSpark MTP vs Zero-Training Shared-Cache](artifacts/phase9_spec/phase9_master_comparison.png)
 
 ![Phase 8A Official Inkling-2-Mini vs Research Varloop](artifacts/phase8a_mini/mini_vs_varloop.png)
 
