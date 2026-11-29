@@ -23,7 +23,7 @@ Phase 4 executes the primary causal pass-depth sweep (`loop_num_passes ∈ {1, 2
 | **Dataset** | `synth-240` (`120` images × `2` Qs = `240` Qs; `24` templates = `12` `v1` + `12` `v2`; `400` visual tokens/image) |
 | **Decoding Policy** | `temperature=0.0`, `top_p=1.0`, `repetition_penalty=1.0`, `max_new_tokens=2048`, `reasoning_effort="medium"`, `concurrency=1` |
 | **Independent Blind QA** | `Gemini 4 Argon` ([argon_multimodal_audit.md](argon_multimodal_audit.md)): `120/120` images rated `"clear"`, `100.0%` (`120/120`) on `direct`, `97.5%` (`234/240`) overall |
-| **Cloud Archive (`rclone`)** | `mydrive:inkling_loop_bench/phase4/` (full raw JSONLs, logs, bundle, and reports) |
+| **Raw-Trace Archive** | External archive (full raw JSONLs, logs, bundle, and reports; compact summaries tracked in `artifacts/phase4/`) |
 | **Local Compact Artifacts** | [phase4_summary.json](../artifacts/phase4/report/phase4_summary.json), [phase4_pass_curve.csv](../artifacts/phase4/report/phase4_pass_curve.csv), [phase4_difficulty_breakdown.csv](../artifacts/phase4/report/phase4_difficulty_breakdown.csv), [synth240_extension_decision.json](../artifacts/phase4/synth240_extension_decision.json), [pareto_synth240.png](../artifacts/phase4/report/pareto_synth240.png) |
 
 ---

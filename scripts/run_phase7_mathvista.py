@@ -259,7 +259,7 @@ def _render_mathvista_figure(
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run Phase 7B Real-World MathVista-Hard-83 Holdout")
     ap.add_argument("--config", default=str(ROOT / "configs/phase7_mathvista.yaml"))
-    ap.add_argument("--out", default=str(ROOT / "artifacts/phase7b_mathvista"))
+    ap.add_argument("--out", default=str(ROOT / "runs/phase7b_mathvista"))
     ap.add_argument("--dataset-dir", default=None, help="Optional prebuilt dataset directory (skips parquet download)")
     ap.add_argument("--parquet", default=None, help="Optional local MathVista testmini parquet path")
     ap.add_argument("--efforts", default="low,medium")

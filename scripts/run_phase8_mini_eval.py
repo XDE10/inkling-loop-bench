@@ -139,7 +139,7 @@ def main() -> None:
     ap.add_argument("--cqa-config", default=str(ROOT / "configs/phase8_mini_chartqa.yaml"))
     ap.add_argument("--mv-dataset-dir", default=None)
     ap.add_argument("--cqa-dataset-dir", default=None)
-    ap.add_argument("--out", default=str(ROOT / "artifacts/phase8a_mini"))
+    ap.add_argument("--out", default=str(ROOT / "runs/phase8a_mini"))
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--skip-chartqa", action="store_true")
     ap.add_argument("--skip-blank", action="store_true")

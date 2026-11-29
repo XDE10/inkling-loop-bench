@@ -1,11 +1,31 @@
+# Python caches & build outputs
 __pycache__/
-.pytest_cache/
 *.py[cod]
-.venv/
-venv/
-artifacts/*
-!artifacts/.gitkeep
-*.sqlite3*
+*$py.class
 *.egg-info/
 dist/
 build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Auto-materialized datasets & user run outputs
+data/
+runs/
+*.sqlite3*
+
+# Keep verified compact Phase 2-9 artifacts tracked; ignore temporary/mock outputs
+artifacts/*
+!artifacts/.gitkeep
+artifacts/mock/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

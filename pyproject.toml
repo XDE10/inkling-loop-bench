@@ -4,16 +4,55 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "loopbench"
-version = "0.1.0"
-description = "Reproducible benchmark for latent looping and explicit reasoning in multimodal inference"
+version = "1.0.0"
+description = "Causal multimodal evaluation and inference-systems benchmark for looped MoE transformers (Inkling-2-Mini & TML-d24-varloop-research)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
-dependencies = ["matplotlib>=3.7", "numpy>=1.24", "Pillow>=10", "PyYAML>=6"]
+keywords = [
+    "looped-transformer",
+    "speculative-decoding",
+    "dspark",
+    "multimodal",
+    "moe",
+    "inference-benchmark",
+    "inkling-2",
+]
+dependencies = [
+    "matplotlib>=3.7",
+    "numpy>=1.24",
+    "Pillow>=10",
+    "PyYAML>=6",
+]
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+gpu = [
+    "torch>=2.6",
+    "transformers>=5.24.1",
+    "accelerate>=1.0",
+    "safetensors>=0.4",
+    "huggingface-hub>=0.25",
+    "pyarrow>=15",
+    "kernels>=0.10",
+]
+dev = [
+    "pytest>=7",
+]
+all = [
+    "loopbench[gpu,dev]",
+]
+
+[project.scripts]
+loopbench = "loopbench.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/XDE10/inkling-loop-bench"
+Repository = "https://github.com/XDE10/inkling-loop-bench"
+Issues = "https://github.com/XDE10/inkling-loop-bench/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
+pythonpath = ["src", "scripts"]
 testpaths = ["tests"]

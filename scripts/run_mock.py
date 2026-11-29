@@ -15,7 +15,7 @@ from loopbench.runner import run
 def main() -> None:
     p = argparse.ArgumentParser(description="Run Phase 1 CPU mock LoopBench pipeline")
     p.add_argument("--config", default=str(ROOT / "configs/mock.yaml"))
-    p.add_argument("--out", default=str(ROOT / "artifacts/mock"))
+    p.add_argument("--out", default=str(ROOT / "runs/mock"))
     p.add_argument("--seed", type=int, default=20261123)
     p.add_argument("--n-per-type", type=int, default=12)
     args = p.parse_args()

@@ -25,13 +25,13 @@ Phase 6 evaluates the theoretical upper bounds of **instance-level adaptive rout
 
 **Local & Cloud Artifacts**:
 - [phase6_oracle_summary.json](../artifacts/phase6/phase6_oracle_summary.json) | [phase6_oracle_summary.csv](../artifacts/phase6/phase6_oracle_summary.csv) | [phase6_crosspass_flips.json](../artifacts/phase6/phase6_crosspass_flips.json) | [pareto_phase6_oracle.png](../artifacts/phase6/pareto_phase6_oracle.png)
-- Cloud mirror (`rclone`): `mydrive:inkling_loop_bench/phase6/`
+- Full raw-trace archive: external archive (compact summary JSON/CSV/PNG tracked under `artifacts/phase6/`)
 
 ---
 
 ## 2. Cross-Pass CoT Failure & Repair Audit
 
-> **Audit Provenance**: Deterministic cross-pass flip extraction (`phase6_crosspass_flips.json`) + direct inspection of all `37/240` Phase 4 and `14/48` Phase 5 non-unanimous reasoning traces. The single-shot SQLite-cached external audit helper ([scripts/run_gemini_crosspass_audit.py](../scripts/run_gemini_crosspass_audit.py), targeting `models/gemini-4-hydrogen` / `models/gemini-3.8-flash`) was exercised during execution, encountered transient Google AI Studio free-tier `HTTP 503 UNAVAILABLE` across all three key slots, and remains ready for zero-rework replay whenever API capacity recovers.
+> **Audit Provenance**: Deterministic cross-pass flip extraction (`phase6_crosspass_flips.json`) + direct manual inspection of all `37/240` Phase 4 and `14/48` Phase 5 non-unanimous reasoning traces.
 
 ### 2.1 Quantitative Flip Matrix (`synth-240`, `loop=1 → loop=5`)
 

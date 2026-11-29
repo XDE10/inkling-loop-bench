@@ -171,7 +171,7 @@ def write_subset_manifest(full_dataset: Path, subset_dir: Path, image_ids: tuple
 def main() -> None:
     p = argparse.ArgumentParser(description="Execute Phase 2 Colab G4 GPU probe & 12-question diagnostic")
     p.add_argument("--config", default=str(ROOT / "configs/smoke.yaml"))
-    p.add_argument("--out", default=str(ROOT / "artifacts/phase2"))
+    p.add_argument("--out", default=str(ROOT / "runs/phase2"))
     p.add_argument("--seed", type=int, default=20261123)
     p.add_argument("--skip-diagnostic", action="store_true")
     args = p.parse_args()

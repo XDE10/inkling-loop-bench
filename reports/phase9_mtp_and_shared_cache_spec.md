@@ -125,7 +125,7 @@ Looped self-speculative decoding ("shallow loop draft → deep loop verify") is 
 | **2DSD** (Kim et al., SqueezeAILab) | `github.com/SqueezeAILab/2DSD` (2026) | Looped LLMs (incl. `TML-d24-varloop-research`) | **Yes** (5-layer DFlash drafter + optional shared-KV adaptation) | 2D speculation across tokens & loop depth + last-loop KV sharing; reports ~`3.37×` (vs ~`2.77×` bundled MTP) on H100 `R=3` (different serving engine) | Directly targets `TML-d24-varloop-research`; explains why compact trained drafters (`5L`) dramatically outpace `24L` zero-training drafts |
 | **Floodgates** | `arXiv:2611.33896` (2026) | Looped LLMs | **Yes** (LoRA parallel MTP) | Shallow-loop drafting augmented with LoRA parallel multi-token prediction | Bridges shallow-loop self-speculation and parallel MTP |
 | **Official `mtp.safetensors` / DSpark** (Thinking Machines Lab) | Bundled in `Inkling-2-Mini` & `TML-d24-varloop-research` (2026) | `Inkling2Loop` (24L MoE + hybrid SWA/ShortConv) | **Yes** (3L dense block-diffusion + `rnn_hidden` Markov head) | Non-causal `block_size=8` draft conditioned on target visits `[5,23,41,48]` | **Benchmarked directly in Phase 9 B1A (`1.911×`) & B1B (`2.073×`) on Blackwell G4** |
-| **LoopBench Phase 9 (This Study)** | `D:/Projects/inkling-loop-bench` | `Inkling2Loop` (`varloop` & `Mini`) | **Zero (B2)** vs **Official Trained (B1)** | Controlled same-GPU Blackwell G4 ablation: Prelude+Pass-1 hybrid-cache sharing (`-25%` cache, `-1.73 GB` VRAM, `-32.4%` parallel verify, `0.0` logit diff) + pure-PyTorch DSpark + `torch.profiler` MoE fan-out | Quantifies the exact Draft-bound roof of zero-training `24L` drafting (`1.075×`) vs `3L` dense DSpark (`1.91×–2.07×`) under locked eager BF16 |
+| **LoopBench Phase 9 (This Study)** | `XDE10/inkling-loop-bench` | `Inkling2Loop` (`varloop` & `Mini`) | **Zero (B2)** vs **Official Trained (B1)** | Controlled same-GPU Blackwell G4 ablation: Prelude+Pass-1 hybrid-cache sharing (`-25%` cache, `-1.73 GB` VRAM, `-32.4%` parallel verify, `0.0` logit diff) + pure-PyTorch DSpark + `torch.profiler` MoE fan-out | Quantifies the exact Draft-bound roof of zero-training `24L` drafting (`1.075×`) vs `3L` dense DSpark (`1.91×–2.07×`) under locked eager BF16 |
 
 ---
 
@@ -140,7 +140,7 @@ Looped self-speculative decoding ("shallow loop draft → deep loop verify") is 
 
 - Core modules: [`src/loopbench/dspark_mtp.py`](../src/loopbench/dspark_mtp.py), [`src/loopbench/shared_cache_spec.py`](../src/loopbench/shared_cache_spec.py)
 - Benchmark runners: [`scripts/run_phase9_b1_mtp_profiler.py`](../scripts/run_phase9_b1_mtp_profiler.py), [`scripts/run_phase9_b2_shared_cache.py`](../scripts/run_phase9_b2_shared_cache.py)
-- Unit tests: [`tests/test_phase9_suite.py`](../tests/test_phase9_suite.py) (passed on both CPU and Blackwell G4 PyTorch)
+- Unit tests: [`tests/test_speculative_and_probes.py`](../tests/test_speculative_and_probes.py) (passed on both CPU and Blackwell G4 PyTorch)
 - Compact artifacts (`artifacts/phase9_spec/`):
   - [`phase9_b1_summary.json`](../artifacts/phase9_spec/phase9_b1_summary.json)
   - [`phase9_b1_mini_summary.json`](../artifacts/phase9_spec/phase9_b1_mini_summary.json)

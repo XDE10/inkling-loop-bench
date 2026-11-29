@@ -197,7 +197,7 @@ def finalize_phase4(
 def main() -> None:
     p = argparse.ArgumentParser(description="Execute Phase 4 synth-240 main synthetic study (with predeclared synth-320 rule)")
     p.add_argument("--config", default=str(ROOT / "configs/synth240.yaml"))
-    p.add_argument("--out", default=str(ROOT / "artifacts/phase4"))
+    p.add_argument("--out", default=str(ROOT / "runs/phase4"))
     p.add_argument("--n-per-type", type=int, default=60)
     p.add_argument("--extension-n-per-type", type=int, default=80)
     p.add_argument("--auto-extend", action="store_true", help="Automatically extend in-place to synth-320 if predeclared CI rule triggers")

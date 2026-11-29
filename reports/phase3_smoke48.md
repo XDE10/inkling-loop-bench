@@ -19,7 +19,7 @@ Branch: `work/phase3-smoke48`
   - Within each GPU worker run, `TransformersBackend` loaded the checkpoint once (`loads = 1`) and switched `loop_num_passes ∈ {1, 2, 3, 5}` in-place via `apply_loop_num_passes()`.
   - Forward pre-hooks attached to `model.model.language_model.layers` verified exact prefill layer invocations on **every single question (`48/48` per stage)**: **`24`, `36`, `48`, and `72` effective layers** for `loop = 1, 2, 3, 5`.
 - **Artifact & Cloud Storage Layout**:
-  - Full raw `.jsonl` traces (`288` total model evaluations), worker logs, Colab session logs, and archive bundles are synced via `rclone` to `mydrive:inkling_loop_bench/phase3`, while compact summary JSON/CSV/PNG artifacts reside locally under `artifacts/phase3/report/`.
+  - Full raw `.jsonl` traces (`288` total model evaluations) and execution logs are stored in the external raw-trace archive, while compact summary JSON/CSV/PNG artifacts reside locally under `artifacts/phase3/report/`.
 
 ---
 

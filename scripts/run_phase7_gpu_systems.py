@@ -510,8 +510,8 @@ def render_gpu_systems_figure(payload: dict[str, Any], out_path: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run Phase 7C Blackwell GPU Systems Microbenchmarks")
     ap.add_argument("--config", default=str(ROOT / "configs/phase7_mathvista.yaml"))
-    ap.add_argument("--image", required=True, help="Representative PNG image path")
-    ap.add_argument("--out", default=str(ROOT / "artifacts/phase7c_gpu_systems"))
+    ap.add_argument("--image", default=None, help="Representative PNG image path (auto-generated if omitted)")
+    ap.add_argument("--out", default=str(ROOT / "runs/phase7c_gpu_systems"))
     ap.add_argument("--decode-steps", type=int, default=32)
     ap.add_argument("--batch-gen-tokens", type=int, default=64)
     ap.add_argument("--report-only", action="store_true")
@@ -530,7 +530,16 @@ def main() -> None:
     cfg = load_config(args.config)
     backend = TransformersBackend()
     model, processor, load_s, _ = backend._get_model_and_processor(cfg)
-    img_path = Path(args.image)
+    if args.image:
+        img_path = Path(args.image)
+    else:
+        from loopbench.data.generate import generate_dataset
+
+        sample_ds = out_dir / "_sample_dataset"
+        if not (sample_ds / "questions.json").is_file():
+            generate_dataset(sample_ds, seed=20261126, n_per_type=1)
+        sample_q = json.loads((sample_ds / "questions.json").read_text(encoding="utf-8"))["questions"][0]
+        img_path = sample_ds / sample_q["image_path"]
     prompt = "Determine the exact numeric value shown in the diagram. Show brief reasoning and give the final number."
 
     stages = run_stage_breakdown(model, processor, img_path, prompt, passes_list=(1, 2, 3, 5), decode_steps=args.decode_steps)

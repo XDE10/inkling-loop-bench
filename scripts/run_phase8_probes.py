@@ -112,8 +112,8 @@ def render_probes_figure(payload: dict[str, Any], out_path: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run Phase 8C Cross-Pass Latent Convergence & Early-Exit Probes")
     ap.add_argument("--config", default=str(ROOT / "configs/phase7_mathvista.yaml"))
-    ap.add_argument("--dataset-dir", required=True)
-    ap.add_argument("--out", default=str(ROOT / "artifacts/phase8c_probes"))
+    ap.add_argument("--dataset-dir", default=str(ROOT / "data/mathvista_hard83"))
+    ap.add_argument("--out", default=str(ROOT / "runs/phase8c_probes"))
     ap.add_argument("--n-items", type=int, default=20)
     ap.add_argument("--passes", type=int, default=5)
     ap.add_argument("--max-new-tokens", type=int, default=96)
@@ -131,6 +131,10 @@ def main() -> None:
 
     cfg = load_config(args.config)
     ds_dir = Path(args.dataset_dir)
+    if not (ds_dir / "questions.json").is_file():
+        from loopbench.data.mathvista import build_mathvista_hard_holdout
+
+        build_mathvista_hard_holdout(ds_dir)
     manifest = json.loads((ds_dir / "questions.json").read_text(encoding="utf-8"))
     qs = manifest["questions"][: args.n_items]
 

@@ -291,7 +291,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Run Phase 7A Strict Out-of-Fold Online Router & Cascade Suite")
     ap.add_argument("--phase4-dir", default=str(ROOT / "artifacts/phase4"))
     ap.add_argument("--phase5-dir", default=str(ROOT / "artifacts/phase5"))
-    ap.add_argument("--out", default=str(ROOT / "artifacts/phase7"))
+    ap.add_argument("--out", default=str(ROOT / "runs/phase7"))
     ap.add_argument("--n-boot", type=int, default=2000)
     args = ap.parse_args()
 

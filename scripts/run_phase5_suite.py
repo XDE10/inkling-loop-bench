@@ -153,7 +153,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Run Phase 5 Effort Matrix & Real-World Holdout Suite")
     ap.add_argument("--effort-config", default=str(ROOT / "configs/phase5_effort.yaml"))
     ap.add_argument("--holdout-config", default=str(ROOT / "configs/phase5_holdout.yaml"))
-    ap.add_argument("--out", default=str(ROOT / "artifacts/phase5"))
+    ap.add_argument("--out", default=str(ROOT / "runs/phase5"))
     ap.add_argument("--effort-n-per-type", type=int, default=12)
     ap.add_argument("--holdout-n-images", type=int, default=40)
     ap.add_argument("--efforts", default="none,low,medium,high")

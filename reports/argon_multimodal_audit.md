@@ -8,7 +8,7 @@ Role: **Blind visual solvability QA and external frontier reference ONLY** (neve
 
 ## 1. Two-Layer Caching Architecture
 
-- **Layer 1 (Local Content-Addressed SQLite WAL Cache)**: `~/.cache/loopbench/argon_cache.sqlite3` (`src/loopbench/argon_client.py`) hashes `(model_id, generationConfig, image_sha256, prompt)` so resumed or repeated audit queries incur `0` network requests and `$0.00` quota consumption (`40` batch payloads persisted across `synth-240` and `ChartQA-80`).
+- **Layer 1 (Local Content-Addressed SQLite WAL Cache)**: A content-addressed SQLite WAL cache hashed `(model_id, generationConfig, image_sha256, prompt)` so resumed or repeated audit queries incurred `0` network requests (`40` batch payloads persisted across `synth-240` and `ChartQA-80`).
 - **Layer 2 (Multi-Key Sticky Session + Prefix Alignment)**: Batches `4` images (`8` paired questions) per request across `5` isolated API keys (`key_0..key_4`) with sticky `x-opencode-session` headers and a canonical `contents[0]` specification prefix (`>4,096` token cache boundary empirically verified on `google/v1beta:generateContent` to trigger `cachedContentTokenCount = 4,340` at `$0.10/M` vs `$2.00/M`).
 
 ---

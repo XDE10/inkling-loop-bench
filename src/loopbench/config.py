@@ -23,7 +23,7 @@ VALID_PASSES = (1, 2, 3, 5)
 VALID_BACKENDS = ("mock", "transformers", "vllm", "sglang")
 VALID_EFFORTS = ("none", "low", "medium", "high")
 VALID_IMAGE_MODES = ("correct", "blank", "mismatched")
-PLACEHOLDER_REVISIONS = {"", "TO_BE_PINNED_BEFORE_GPU", "TBD", "TODO"}
+PLACEHOLDER_REVISIONS = {"", "TO_BE_PINNED_BEFORE_GPU", "TBD", "TODO", "main", "HEAD"}
 
 
 def validate_config_dict(data: dict) -> dict:

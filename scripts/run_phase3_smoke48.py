@@ -243,7 +243,7 @@ def finalize_phase3(
 def main() -> None:
     p = argparse.ArgumentParser(description="Execute Phase 3 smoke-48 pass-depth scaling & visual leakage suite")
     p.add_argument("--config", default=str(ROOT / "configs/smoke.yaml"))
-    p.add_argument("--out", default=str(ROOT / "artifacts/phase3"))
+    p.add_argument("--out", default=str(ROOT / "runs/phase3"))
     p.add_argument("--seed", type=int, default=20261123)
     p.add_argument("--n-per-type", type=int, default=12)
     p.add_argument("--passes", default="1,2,3,5")

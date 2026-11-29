@@ -118,7 +118,7 @@ Measured on `NVIDIA RTX PRO 6000 Blackwell Server Edition` (`96 GB`, `input_toke
 - **Phase 7B (`MathVista-Hard-83` + Blank Control + Online Routing)**:
   - [mathvista_summary.json](../artifacts/phase7b_mathvista/report/mathvista_summary.json) | [mathvista_grid.csv](../artifacts/phase7b_mathvista/report/mathvista_grid.csv) | [pareto_mathvista_hard.png](../artifacts/phase7b_mathvista/report/pareto_mathvista_hard.png)
   - [blank_control_summary.json](../artifacts/phase7b_mathvista/blank_control_summary.json) | [mathvista_online_routing.json](../artifacts/phase7b_mathvista/mathvista_online_routing.json)
-  - Cloud raw traces (`rclone`): `mydrive:inkling_loop_bench/phase7b/` (`332` evals) & `mydrive:inkling_loop_bench/phase7b_blank/` (`83` evals)
+  - Raw JSONL traces: archived externally (`332` evals + `83` blank-image evals; compact summaries tracked in `artifacts/phase7b_mathvista/`)
 - **Phase 7C (Blackwell GPU Systems Microbenchmarks)**:
   - [gpu_systems_summary.json](../artifacts/phase7c_gpu_systems/gpu_systems_summary.json) | [batch_throughput.csv](../artifacts/phase7c_gpu_systems/batch_throughput.csv) | [gpu_systems_microbench.png](../artifacts/phase7c_gpu_systems/gpu_systems_microbench.png)
-  - Cloud mirror (`rclone`): `mydrive:inkling_loop_bench/phase7c/`
+  - Full raw logs: archived externally (compact JSON & figure tracked in `artifacts/phase7c_gpu_systems/`)

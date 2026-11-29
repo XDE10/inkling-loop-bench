@@ -15,7 +15,7 @@ Per `docs/FINAL_PLAN.md` (Phase 5), the two studies below were executed and repo
 2. **Study 5B — One-Source Real-World Holdout (`ChartQA-80`)**:
    - **Dataset**: Curated deterministically (`seed=20261125`) from `HuggingFaceM4/ChartQA` (`split="test"`, pinned revision SHA `b605b6e08b57faf4359aeb2fe6a3ca595f99b6c5`), sampling `40` distinct real-world native-resolution chart clusters (`200–858 × 306–836` px, processor-derived `50–336` visual tokens, median `280`) × `2` human-authored finite numeric questions = **`80` questions**.
    - **Sweep**: `loop_num_passes ∈ {1, 2, 3, 5}` at fixed `reasoning_effort="medium"` = **`4` depths × `80` questions = `320` GPU evaluations** (`896` total Phase 5 GPU evaluations).
-3. **Cloud-First Storage**: All `16` raw JSONL traces (`896` evaluations), worker logs, dataset archive (`dataset_chartqa80.tar.gz`), and bundles are archived to `mydrive:inkling_loop_bench/phase5` via `rclone`; compact summary JSON/CSV/PNG artifacts reside locally under `artifacts/phase5/report/`.
+3. **Compact-Repo Storage**: All `16` raw JSONL traces (`896` evaluations), logs, and full bundles are archived externally; compact summary JSON/CSV/PNG artifacts reside locally under `artifacts/phase5/report/`.
 
 ---
 

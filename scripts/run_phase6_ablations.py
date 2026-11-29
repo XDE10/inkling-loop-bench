@@ -221,7 +221,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Run Phase 6 Offline Oracle & Systems Analysis")
     ap.add_argument("--phase4-dir", default=str(ROOT / "artifacts/phase4"))
     ap.add_argument("--phase5-dir", default=str(ROOT / "artifacts/phase5"))
-    ap.add_argument("--out", default=str(ROOT / "artifacts/phase6"))
+    ap.add_argument("--out", default=str(ROOT / "runs/phase6"))
     args = ap.parse_args()
 
     res = build_offline_oracle_suite(

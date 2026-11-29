@@ -300,9 +300,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Run Phase 9 B1: Official DSpark MTP + torch.profiler")
     ap.add_argument("--config", default=str(ROOT / "configs/phase7_mathvista.yaml"))
     ap.add_argument("--mini-config", default=str(ROOT / "configs/phase8_mini_mathvista.yaml"))
-    ap.add_argument("--mathvista-dir", required=True)
-    ap.add_argument("--chartqa-dir", required=True)
-    ap.add_argument("--out", default=str(ROOT / "artifacts/phase9_spec"))
+    ap.add_argument("--mathvista-dir", default=str(ROOT / "data/mathvista_hard83"))
+    ap.add_argument("--chartqa-dir", default=str(ROOT / "data/chartqa80"))
+    ap.add_argument("--out", default=str(ROOT / "runs/phase9_spec"))
     ap.add_argument("--draft-ks", default="3,5,7")
     ap.add_argument("--max-new-tokens", type=int, default=256)
     ap.add_argument("--profile-iters", type=int, default=8)
@@ -320,9 +320,18 @@ def main() -> None:
         print("PHASE9_B1_FIGURE_RENDERED", flush=True)
         return
 
+    from loopbench.data.holdout import build_chartqa_holdout
+    from loopbench.data.mathvista import build_mathvista_hard_holdout
     from loopbench.dspark_mtp import DSparkMTPDraftModel, profile_eager_decode_breakdown
 
-    items = load_locked_10_items(Path(args.mathvista_dir), Path(args.chartqa_dir))
+    mv_dir = Path(args.mathvista_dir)
+    cq_dir = Path(args.chartqa_dir)
+    if not (mv_dir / "questions.json").is_file():
+        build_mathvista_hard_holdout(mv_dir)
+    if not (cq_dir / "questions.json").is_file():
+        build_chartqa_holdout(cq_dir, seed=20261125, n_images=40)
+
+    items = load_locked_10_items(mv_dir, cq_dir)
     ks = tuple(int(x.strip()) for x in args.draft_ks.split(",") if x.strip())
     backend = TransformersBackend()
 
