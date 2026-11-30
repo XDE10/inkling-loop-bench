@@ -149,17 +149,12 @@ class TransformersBackend(Backend):
         _CACHE_STATS["loads"] += 1
         return model, processor, load_s, False
 
-    def generate(self, question: dict, config: dict) -> dict:
+    def prepare_request(self, question: dict, config: dict, model: Any, processor: Any) -> dict:
         import torch
-        from transformers import StoppingCriteria, StoppingCriteriaList
 
         image_path = question.get("resolved_image_path") or question.get("image_path")
         if not image_path or not Path(image_path).is_file():
             raise FileNotFoundError(f"Missing image file: {image_path}")
-
-        model, processor, load_s, cache_hit = self._get_model_and_processor(config)
-        passes = int(config["loop_num_passes"])
-        expected_effective_layers = apply_loop_num_passes(model, passes)
 
         messages = [
             {
@@ -180,10 +175,26 @@ class TransformersBackend(Backend):
             return_tensors="pt",
         )
         device = getattr(model, "device", torch.device("cpu"))
-        inputs = {
+        return {
             k: (v.to(device) if hasattr(v, "to") else v)
             for k, v in inputs.items()
         }
+
+    def generate(self, question: dict, config: dict, *, prepared_inputs: dict | None = None) -> dict:
+        import torch
+        from transformers import StoppingCriteria, StoppingCriteriaList
+
+        if prepared_inputs is None:
+            image_path = question.get("resolved_image_path") or question.get("image_path")
+            if not image_path or not Path(image_path).is_file():
+                raise FileNotFoundError(f"Missing image file: {image_path}")
+        model, processor, load_s, cache_hit = self._get_model_and_processor(config)
+        passes = int(config["loop_num_passes"])
+        expected_effective_layers = apply_loop_num_passes(model, passes)
+        inputs = prepared_inputs if prepared_inputs is not None else self.prepare_request(
+            question, config, model, processor
+        )
+        device = getattr(model, "device", torch.device("cpu"))
 
         input_ids = inputs["input_ids"]
         input_len = int(input_ids.shape[-1])
