@@ -149,6 +149,16 @@ def cmd_run(args: argparse.Namespace) -> int:
     return subprocess.call(cmd, cwd=str(root))
 
 
+def cmd_route_prefill(args: argparse.Namespace) -> int:
+    from .prefill_router import load_guarded_router, run_guarded_request
+
+    config, policy = load_guarded_router(args.policy)
+    result = run_guarded_request(args.image, args.prompt, args.source, config, policy,
+                                 classify_only=args.classify_only)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="loopbench",
@@ -169,6 +179,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_pd.add_argument("--suite", choices=["all", "mathvista", "chartqa"], default="all")
     p_pd.add_argument("--data-dir", default="data", help="Target data directory (default: data)")
     p_pd.set_defaults(func=cmd_prepare_data)
+
+    p_router = sub.add_parser("route-prefill", help="Choose Inkling depth from a validated router policy")
+    p_router.add_argument("--policy", type=Path, required=True, help="Frozen Inkling prefill v2 policy artifact")
+    p_router.add_argument("--image", type=Path, required=True)
+    p_router.add_argument("--prompt", required=True)
+    p_router.add_argument("--source", default="unknown",
+                          help="Calibrated source: mathvision or chartqa (unknown uses 3 passes)")
+    p_router.add_argument("--classify-only", action="store_true", help="Return depth without generating an answer")
+    p_router.set_defaults(func=cmd_route_prefill)
 
     p_run = sub.add_parser("run", help="Run a LoopBench GPU suite (passes extra flags through)")
     p_run.add_argument(

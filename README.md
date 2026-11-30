@@ -88,6 +88,18 @@ loopbench run phase5
 
 ---
 
+## Inkling prefill router
+
+The frozen v2 policy chooses two or three passes from the image and prompt before generation. On its 36-question holdout, it matched fixed three passes at 24 correct and reduced mean request time from 76.0 to 66.8 seconds, including routing. The bundled policy uses the pinned Varloop checkpoint and the MathVision and ChartQA calibration. Requests outside those sources default to three passes.
+
+```bash
+loopbench route-prefill --policy artifacts/prefill_router/inkling-v2.json --image question.png --prompt "What is the value shown? Answer with a single number." --source chartqa --classify-only
+```
+
+Remove `--classify-only` to generate the answer and report the request time. Both modes use the GPU for calibrated sources. The JSON output reports model loading separately.
+
+---
+
 ## Repository Structure
 
 ```text

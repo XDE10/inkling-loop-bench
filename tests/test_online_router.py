@@ -16,6 +16,85 @@ from loopbench.storage import append_jsonl
 from run_phase7_online_router import run_phase7_online_router_suite
 
 
+import numpy as np
+import pytest
+
+from loopbench import prefill_router
+from loopbench.prefill_router import choose_depth, fit_guarded_policy, load_guarded_router, run_guarded_request
+
+
+def test_guarded_prefill_preserves_rescues_in_each_source():
+    def case(source, feature, needs_depth, correct2=None):
+        return {
+            "source": source, "guarded_features": [feature], "capped2": needs_depth,
+            "correct2": not needs_depth if correct2 is None else correct2,
+            "correct3": correct2 is None, "ms2": 100, "ms3": 300, "probe_ms": 10,
+        }
+
+    train = [case("mathvision", i, i >= 0) for i in range(-20, 20)]
+    calibration = [
+        case("mathvision", -10, False),
+        case("mathvision", 8, True),
+        case("mathvision", -7, False, correct2=True),
+        case("chartqa", -3, False),
+        case("chartqa", 9, False),
+    ]
+    policy = fit_guarded_policy(train, calibration)
+    assert [choose_depth(policy, row["guarded_features"], row["source"]) for row in calibration] == [2, 3, 2, 2, 2]
+    assert choose_depth(policy, [-100], "unknown") == 3
+
+
+def test_frozen_policy_routes_and_reuses_input_for_generation(tmp_path, monkeypatch):
+    artifact = ROOT / "artifacts/prefill_router/inkling-v2.json"
+    config, policy = load_guarded_router(artifact)
+    image = tmp_path / "question.png"
+    image.touch()
+    prepared = {"input_ids": object()}
+    calls = []
+
+    class TestBackend:
+        def _get_model_and_processor(self, _config):
+            return object(), object(), 0.25, False
+
+        def prepare_request(self, question, _config, _model, _processor):
+            calls.append(("prepare", question["prompt"]))
+            return prepared
+
+        def generate(self, _question, config, *, prepared_inputs):
+            assert prepared_inputs is prepared
+            depth = config["loop_num_passes"]
+            calls.append(("generate", depth))
+            return {"effective_layers_verified": {2: 36, 3: 48}[depth], "text": "42",
+                    "total_generated_tokens": 2, "finish_reason": "stop"}
+
+    def features(_model, _processor, inputs):
+        assert inputs is prepared
+        calls.append(("probe",))
+        return np.asarray(policy["quality_model"]["mu"])
+
+    monkeypatch.setattr(prefill_router, "guarded_prompt_features", features)
+    expected = choose_depth(policy, np.asarray(policy["quality_model"]["mu"]), "chartqa")
+    result = run_guarded_request(image, "Read the chart", "chartqa", config, policy, backend=TestBackend())
+    assert calls == [("prepare", "Read the chart"), ("probe",), ("generate", expected)]
+    assert result["depth"] == expected and result["text"] == "42"
+    assert result["request_ms"] >= result["routing_ms"] >= 0
+    assert result["model_load_ms"] == 250
+
+    calls.clear()
+    prediction = run_guarded_request(image, "Read the chart", "chartqa", config, policy,
+                                     classify_only=True, backend=TestBackend())
+    assert calls == [("prepare", "Read the chart"), ("probe",)]
+    assert prediction["depth"] == expected and "text" not in prediction
+    assert run_guarded_request(image, "Read the chart", "unknown", config, policy, classify_only=True)["depth"] == 3
+
+    wrong_checkpoint = json.loads(artifact.read_bytes())
+    wrong_checkpoint["config"]["model_revision"] = "0" * 40
+    invalid = tmp_path / "policy.json"
+    invalid.write_text(json.dumps(wrong_checkpoint), encoding="utf-8")
+    with pytest.raises(ValueError, match="original pinned Inkling"):
+        load_guarded_router(invalid)
+
+
 def _make_synthetic_pair(n_images: int = 12):
     base_rows = []
     esc_rows = []

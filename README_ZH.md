@@ -88,6 +88,18 @@ loopbench run phase5
 
 ---
 
+## Inkling 预填充分类器
+
+冻结的 v2 策略在生成前根据图像和提示选择 2 圈或 3 圈。在 36 道留出题上，它和固定 3 圈均答对 24 道，计入路由开销后，平均每题从 76.0 秒降至 66.8 秒。策略绑定固定版本的 Varloop 模型，并按 MathVision 和 ChartQA 校准。其他来源默认用 3 圈。
+
+```bash
+loopbench route-prefill --policy artifacts/prefill_router/inkling-v2.json --image question.png --prompt "What is the value shown? Answer with a single number." --source chartqa --classify-only
+```
+
+去掉 `--classify-only` 即可生成答案并报告请求耗时。对已校准来源，分类和生成都使用 GPU。JSON 输出单独报告模型加载时间。
+
+---
+
 ## 仓库目录结构
 
 ```text

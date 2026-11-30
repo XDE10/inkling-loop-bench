@@ -22,6 +22,9 @@ runs/
 # Keep verified compact Phase 2-9 artifacts tracked; ignore temporary/mock outputs
 artifacts/*
 !artifacts/.gitkeep
+!artifacts/prefill_router/
+artifacts/prefill_router/*
+!artifacts/prefill_router/inkling-v2.json
 artifacts/mock/
 
 # OS & editor files
