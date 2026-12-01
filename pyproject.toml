@@ -7,7 +7,7 @@ name = "loopbench"
 version = "1.0.0"
 description = "Causal multimodal evaluation and inference-systems benchmark for looped MoE transformers (Inkling-2-Mini & TML-d24-varloop-research)"
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = { text = "MIT" }
 requires-python = ">=3.10"
 keywords = [
     "looped-transformer",

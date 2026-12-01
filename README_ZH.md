@@ -5,7 +5,7 @@
 **面向多模态循环 MoE 模型的「潜空间循环深度 × 显式推理 × 投机解码」精度–延迟–显存权衡评测基准与系统分析套件**
 
 <p>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB.svg" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Transformers-5.24%2B-FFD21E.svg" alt="Transformers 5.24+">
   <img src="https://img.shields.io/badge/GPU_Verified-Blackwell_G4_96GB-76B900.svg" alt="Blackwell G4 Verified">
@@ -107,7 +107,7 @@ inkling-loop-bench/
 ├── README.md                  # 英文主文档
 ├── README_ZH.md               # 简体中文文档（本文件）
 ├── AGENTS.md                  # 面向外部 AI Coding Agents 的部署、规范与防呆指南
-├── LICENSE                    # Apache-2.0 开源协议
+├── LICENSE                    # MIT 开源协议
 ├── pyproject.toml             # 包配置、可选依赖（[gpu]/[dev]/[all]）、`loopbench` CLI 与 pytest 配置
 ├── configs/                   # 锁定 commit SHA 的评测 YAML 配置（mock/smoke/synth240/phase5/7/8）
 ├── src/loopbench/
@@ -184,7 +184,7 @@ inkling-loop-bench/
 
 ## 引用与开源协议
 
-本项目基于 [Apache License 2.0](LICENSE) 开源。若本项目代码、数据集或投机解码 / MoE 剖析结论对您的研究或工程有所帮助，欢迎引用：
+本项目基于 [MIT License](LICENSE) 开源。若本项目代码、数据集或投机解码 / MoE 剖析结论对您的研究或工程有所帮助，欢迎引用：
 
 ```bibtex
 @misc{loopbench2026,

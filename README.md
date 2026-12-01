@@ -5,7 +5,7 @@
 **Measuring Accuracy–Latency–Memory Trade-offs of Latent Looping, Explicit Reasoning, and Speculative Decoding in Multimodal Looped-MoE Models**
 
 <p>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB.svg" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Transformers-5.24%2B-FFD21E.svg" alt="Transformers 5.24+">
   <img src="https://img.shields.io/badge/GPU_Verified-Blackwell_G4_96GB-76B900.svg" alt="Blackwell G4 Verified">
@@ -107,7 +107,7 @@ inkling-loop-bench/
 ├── README.md                  # English overview (this file)
 ├── README_ZH.md               # Simplified Chinese overview (中文文档)
 ├── AGENTS.md                  # Coding-agent guide (setup, guardrails, commands, invariants)
-├── LICENSE                    # Apache-2.0
+├── LICENSE                    # MIT
 ├── pyproject.toml             # Package metadata, extras ([gpu]/[dev]/[all]), `loopbench` CLI, pytest config
 ├── configs/                   # Pinned-SHA YAML configs (mock, smoke, synth240, phase5/7/8)
 ├── src/loopbench/
@@ -184,7 +184,7 @@ inkling-loop-bench/
 
 ## Citation & License
 
-Released under the [Apache License 2.0](LICENSE). If you build on LoopBench, its datasets, or its speculative-decoding / MoE-profiling findings:
+Released under the [MIT License](LICENSE). If you build on LoopBench, its datasets, or its speculative-decoding / MoE-profiling findings:
 
 ```bibtex
 @misc{loopbench2026,
