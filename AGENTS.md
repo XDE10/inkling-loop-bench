@@ -4,6 +4,14 @@ This file gives autonomous coding agents (Claude Code, Codex, Cursor, Antigravit
 
 ---
 
+## GPU 接力与禁止空等（强制）
+
+- **开工就并行。** 主动用多卡、多核、多线程、多进程和多批次。开跑时就为每张已保留的卡准备至少一个后继任务和启动条件。
+- **完成就接力。** 一张卡完成并核验结果后，先在这张卡上启动已授权的独立分片、评测或准备工作。严禁为了等其它卡、整理结果或汇报而空等。保持心跳不能代替正在执行的任务。
+- **汇报前再核实一遍。** 逐卡查看实际进程、日志或吞吐，空卡有工作先派发。只有用户限制或真实依赖挡住时才允许等待，说明原因并并行推进其它可做的工作。不要让用户提醒并行。
+
+**保卡只为继续干活，不为空占。** 训练或评测没完成时，不释放，不等用户催促，在原卡恢复或持续推进。一张卡完成则马上接下一项已授权的任务，绝不等其他卡；确认本卡相关任务全部完成、产物已持久化且没有已授权的下一项时，立即只释放对应卡位，不能靠心跳空占。
+
 ## 1. Repository Overview
 
 **LoopBench** benchmarks accuracy–latency–memory trade-offs, online routing, latent pass probes, and speculative decoding (`loop=1→3` self-speculation, Prelude+Pass-1 shared-cache, and official `mtp.safetensors` DSpark) on looped multimodal MoE models:
